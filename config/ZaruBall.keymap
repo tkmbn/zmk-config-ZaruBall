@@ -47,6 +47,7 @@
 #define RAISE    3
 #define ADJUST   4
 #define AML      5   // AML 専用 (中身は MOUSE と同じ)。&lt 1 の MOUSE と分けて、AML 解除で layer1 が落ちないようにする
+#define CMD      6   // 英数キー長押しで有効。各キーが Cmd+キー を送る
 #define SCROLL   2
 
 // スクロール量の設定
@@ -131,20 +132,21 @@
 
         // Customed Hold-Tap for SandS
 
-        // Cmd / 英数 の兼用キー
-        // hold-preferred: 押下中に他キーが押されたら Cmd (Cmd+C 等を素早く押しても確実に効く)
-        //   ※ balanced だと Cmd を先に離す素早いショートカットが英数になってしまった
+        // 英数 / CMD レイヤー の兼用キー
+        // 短押し: 英数、長押し: CMD レイヤー (各キーが LG(x) を 1 キーで送るので
+        //   Cmd と文字キーの押下順・離す順のずれが起きない)
+        // hold-preferred: 押下中に他キーが押されたら即 CMD レイヤー
         // require-prior-idle-ms: 打鍵直後 (文章入力中) に押したら必ず英数
-        gui_eisu: gui_eisu {
+        lt_eisu: lt_eisu {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <200>;
             quick-tap-ms = <150>;
             require-prior-idle-ms = <200>;
-            bindings = <&kp>, <&kp>;
+            bindings = <&mo>, <&kp>;
 
-            display-name = "Cmd/Eisu";
+            display-name = "Eisu/Cmd layer";
         };
 
         SandS: SandS {
@@ -203,7 +205,7 @@
 &kp GRAVE  &kp Q       &kp W   &kp E         &kp R           &kp T                           &kp KP_N4     &kp KP_N5  &kp KP_N6   &kp KP_MULTIPLY                   &kp Y        &kp U   &kp I      &kp O    &kp P      &kp BSLH
 &kp TAB    &kp A       &kp S   &kp D         &kp F           &kp G        &lt 3 LA(SPACE)    &kp KP_N1     &kp KP_N2  &kp KP_N3   &kp KP_MINUS       &lt 4 LBKT     &kp H        &kp J   &kp K      &kp L    &kp SEMI   &lt 1 SQT
 &kp LSHFT  &kp Z       &kp X   &kp C         &kp V           &kp B        &lt 1 GRAVE        &kp KP_ENTER  &kp KP_N0  &kp KP_DOT  &kp KP_PLUS        &lt 2 RBKT     &kp N        &kp M   &kp COMMA  &kp DOT  &kp FSLH   &kp RSHFT
-&kp LCTRL  &kp C_MUTE          &kp LEFT_ALT  &gui_eisu LGUI LANG2  &lt 1 SPACE  &lt 2 LANG1                                                                &kp BACKSPACE  &lt 3 ENTER                                         &lt 1 RCTRL
+&kp LCTRL  &kp C_MUTE          &kp LEFT_ALT  &lt_eisu CMD LANG2  &lt 1 SPACE  &lt 2 LANG1                                                                &kp BACKSPACE  &lt 3 ENTER                                         &lt 1 RCTRL
             >;
         };
 
@@ -265,6 +267,21 @@
 &trans      &none       &mkp RCLK   &mkp MCLK  &mkp_exit_AML LCLK  &msc SCRL_UP    &trans            &trans  &trans  &trans  &msc SCRL_LEFT     &kp LC(UP)    &mkp MB3       &mkp LCLK     &kp DOWN  &mkp RCLK     &none          &none
 &trans      &none       &none       &mo 2      &none               &msc SCRL_DOWN  &kp LG(LS(N4))    &trans  &trans  &trans  &msc SCRL_RIGHT    &kp LC(LEFT)  &kp LC(RIGHT)  &kp LG(LBKT)  &mo 2     &kp LG(RBKT)  &none          &trans
 &trans      &trans                  &trans     &trans              &trans          &trans                                                       &kp LC(LEFT)  &kp LC(RIGHT)                                                       &trans
+            >;
+        };
+
+        // CMD レイヤー: 英数キー長押し中に有効。base と同じ位置で Cmd+キー を送る
+        // - Shift は透過なので Cmd+Shift+Z 等もそのまま押せる
+        // - 左下 (LCTRL 位置) は素の Cmd。押しっぱなしにすると Cmd+Tab で切替を続けられる
+        cmd_layer {
+            display-name = "Cmd";
+            sensor-bindings = <&scroll_down_up>;
+            bindings = <
+&kp LG(N1)     &kp LG(N2)  &kp LG(N3)  &kp LG(N4)  &kp LG(N5)  &kp LG(N6)                         &trans  &trans  &trans  &trans                         &kp LG(N7)  &kp LG(N8)  &kp LG(N9)      &kp LG(N0)   &kp LG(MINUS)  &kp LG(EQUAL)
+&kp LG(GRAVE)  &kp LG(Q)   &kp LG(W)   &kp LG(E)   &kp LG(R)   &kp LG(T)                          &trans  &trans  &trans  &trans                         &kp LG(Y)   &kp LG(U)   &kp LG(I)       &kp LG(O)    &kp LG(P)      &kp LG(BSLH)
+&kp LG(TAB)    &kp LG(A)   &kp LG(S)   &kp LG(D)   &kp LG(F)   &kp LG(G)  &kp LG(SPACE)           &trans  &trans  &trans  &trans  &kp LG(LBKT)           &kp LG(H)   &kp LG(J)   &kp LG(K)       &kp LG(L)    &kp LG(SEMI)   &kp LG(SQT)
+&trans         &kp LG(Z)   &kp LG(X)   &kp LG(C)   &kp LG(V)   &kp LG(B)  &kp LG(GRAVE)           &trans  &trans  &trans  &trans  &kp LG(RBKT)           &kp LG(N)   &kp LG(M)   &kp LG(COMMA)   &kp LG(DOT)  &kp LG(FSLH)   &trans
+&kp LGUI       &trans                  &trans      &trans      &trans     &trans                                                  &kp LG(BSPC)  &kp LG(ENTER)                                                         &trans
             >;
         };
 
