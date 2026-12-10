@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "configurator",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["tools/configurator/server.py", "--no-open"],
+      "port": 8765
+    }
+  ]
+}

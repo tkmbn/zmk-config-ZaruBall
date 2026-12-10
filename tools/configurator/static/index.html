@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZaruBall Configurator</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>ZaruBall Configurator</h1>
+  <div class="branch" id="branch"></div>
+  <div class="spacer"></div>
+  <span class="dirty" id="dirty" hidden>未保存の変更あり</span>
+  <button id="btn-revert" class="ghost" hidden>変更を取り消す</button>
+  <button id="btn-save" class="primary" disabled>ファイルに保存</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="keymap" class="active">キー割り当て</button>
+  <button data-tab="numbers">数値設定</button>
+  <button data-tab="aml">AML 除外キー</button>
+  <button data-tab="conf">.conf</button>
+  <button data-tab="build">コミット・ビルド</button>
+</nav>
+
+<main>
+  <section id="tab-keymap" class="tab active">
+    <div class="layer-tabs" id="layer-tabs"></div>
+    <div class="kb-wrap"><div class="kb" id="kb-keymap"></div></div>
+    <div class="editor" id="key-editor">
+      <p class="muted">キーをクリックすると割り当てを編集できます。</p>
+    </div>
+    <label class="check"><input type="checkbox" id="aml-sync" checked> Mouse レイヤーを変えたら AML レイヤーにも同じ変更を入れる (AML は Mouse と同じ中身にする決まり)</label>
+    <p class="note">ZMK Studio でキーボードに保存した割り当てがある場合は、そちらが keymap ファイルより優先されます。ファイルの内容を使いたいときは Studio の「Restore Stock Settings」で戻してください。</p>
+  </section>
+
+  <section id="tab-numbers" class="tab">
+    <h2>トラックボール・AML (keymap 冒頭の #define)</h2>
+    <div id="defines" class="grid-form"></div>
+    <h2>Behavior のタイミング</h2>
+    <div id="behaviors"></div>
+  </section>
+
+  <section id="tab-aml" class="tab">
+    <p>押しても AML (オートマウスレイヤー) から抜けないキーを選びます。色の付いたキーが除外キーです。表示は Base レイヤーの割り当てと、AML レイヤーの割り当て (下段) です。</p>
+    <div class="kb-wrap"><div class="kb" id="kb-aml"></div></div>
+    <p class="muted" id="aml-list"></p>
+  </section>
+
+  <section id="tab-conf" class="tab">
+    <div id="conf"></div>
+  </section>
+
+  <section id="tab-build" class="tab">
+    <div class="card">
+      <h2>コミットして push</h2>
+      <div id="git-status" class="muted"></div>
+      <details id="diff-box"><summary>差分を見る</summary><pre id="diff"></pre></details>
+      <label>コミットメッセージ<input id="commit-msg" placeholder="例: tune trackball speed"></label>
+      <label class="check"><input type="checkbox" id="new-branch-on"> 新しいブランチを作ってコミットする</label>
+      <label id="new-branch-row" hidden>ブランチ名<input id="new-branch" placeholder="feature/xxx"></label>
+      <div class="row">
+        <button id="btn-commit-push" class="primary">コミットして push (ビルド開始)</button>
+        <button id="btn-commit">コミットだけ</button>
+        <button id="btn-push" class="ghost">push だけ</button>
+      </div>
+      <div class="row">
+        <label class="inline">ブランチを切り替え <select id="branch-select"></select></label>
+        <button id="btn-checkout" class="ghost">切り替え</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>GitHub Actions のビルド</h2><button id="btn-refresh-builds" class="ghost">更新</button></div>
+      <table class="runs"><tbody id="runs"></tbody></table>
+    </div>
+
+    <div class="card" id="fw-card" hidden>
+      <h2>ファームウェアの書き込み</h2>
+      <p class="muted" id="fw-dir"></p>
+      <ol class="muted">
+        <li>書き込む側 (通常は右手) を USB で接続し、マイコンのリセットボタンをダブルクリックします。</li>
+        <li>下にボリュームが表示されたら、書き込むファイルのボタンを押します。</li>
+      </ol>
+      <div class="row"><span>ボリューム:</span><select id="volume"></select><button id="btn-volumes" class="ghost">再検出</button></div>
+      <div id="fw-files" class="row wrap"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<datalist id="binding-suggestions"></datalist>
+<script src="/app.js"></script>
+</body>
+</html>
