@@ -1,11 +1,27 @@
+name: Build ZMK firmware
+
+# Actions の一覧にブランチ名を表示する
+run-name: "[${{ github.head_ref || github.ref_name }}] Build ZMK firmware"
+
 on: [push, pull_request, workflow_dispatch]
 
 jobs:
+  # ダウンロードする zip の名前にブランチ名を入れる
+  # (artifact 名に "/" は使えないので "-" に置き換える)
+  name:
+    runs-on: ubuntu-latest
+    outputs:
+      archive: ${{ steps.name.outputs.archive }}
+    steps:
+      - id: name
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          safe=$(printf '%s' "$BRANCH" | tr '/\\:<>|*?"' '-')
+          echo "archive=firmware-${safe}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: name
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
-
-# on: [workflow_dispatch]
-
-# jobs:
-#   build:
-#     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
+    with:
+      archive_name: ${{ needs.name.outputs.archive }}
