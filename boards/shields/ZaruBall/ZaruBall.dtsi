@@ -206,8 +206,8 @@
         evt-type = <INPUT_EV_REL>;
         x-input-code = <INPUT_REL_X>;
         y-input-code = <INPUT_REL_Y>;
-        invert-x;
-        invert-y;
+        /* Zephyr 標準ドライバでは invert-x; invert-y; が必要だったが、
+           badjeff 版では付けると XY が逆になる (実機確認) ので付けない */
 
         force-awake;
         /* badjeff 版の force-awake は ZMK が ACTIVE の間だけセンサーを起こしておき、
