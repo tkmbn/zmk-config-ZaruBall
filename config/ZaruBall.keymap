@@ -36,9 +36,8 @@
 #define INERTIA_SCROLL_THRESHOLD_START   2
 #define INERTIA_SCROLL_THRESHOLD_STOP    0
 
-// AML — ボールを止めてから維持する時間 / クリック後に維持する時間 / 打鍵後に AML を抑止する時間
-#define AML_TIMEOUT_MS        2000
-#define AML_CLICK_TIMEOUT_MS   300
+// AML — ボールを止めてから維持する時間 / 打鍵後に AML を抑止する時間
+#define AML_TIMEOUT_MS         800
 #define AML_PRIOR_IDLE_MS      500
 
 // ============================================================
@@ -48,7 +47,7 @@
 #define LOWER    2
 #define RAISE    3
 #define ADJUST   4
-#define AML      5   // AML 専用 (中身は MOUSE と同じ)。&lt 1 の MOUSE と分けて、AML 解除で layer1 が落ちないようにする
+#define AML      5   // AML 専用 (マウスボタン / スクロールだけ)。&lt 1 の MOUSE と分けて、AML 解除で layer1 が落ちないようにする
 #define CMD      6   // 英数キー長押しで有効。各キーが Cmd+キー を送る
 #define SCROLL   2
 
@@ -68,25 +67,28 @@
     scroll-threshold-stop = <INERTIA_SCROLL_THRESHOLD_STOP>;
 };
 
-// AML (auto mouse layer)
+// AML (auto mouse layer) — amgskobo/zmk-input-processors の runtime temp layer
 // - 打鍵後 AML_PRIOR_IDLE_MS 以内はボールが動いても AML レイヤーにしない (打鍵振動対策)
 // - excluded-positions 以外のキーを押すと即 AML レイヤーを抜ける
-//   (excluded が空だとキーでは抜けず timeout まで残る)
 //   excluded: マウスボタン / スクロール / 修飾キー / mo 2
-&zip_temp_layer {
-    require-prior-idle-ms = <AML_PRIOR_IDLE_MS>;
-    excluded-positions = <34 35 36 37 42 44 45 47 55 60 50 53 64 67 68 70 71>;
-};
-
-// クリックでも AML のタイマーをかけ直す (クリック後 AML_CLICK_TIMEOUT_MS で抜ける)
-// ボールで狙う間は長く保ち、クリックしたらすぐ文字入力に戻れるようにする
-&mkp_input_listener {
-    input-processors = <&zip_temp_layer AML AML_CLICK_TIMEOUT_MS>;
+// - blocked-by-layers: MOUSE レイヤーのキー (&lt 1) を押している間は AML を上げない。
+//   キーを離せば layer 0 に戻る (AML が残ってクリックになるのを防ぐ)
+// ※ この processor は central (右手) 専用。左手でも有効な mkp_input_listener には付けない
+/ {
+    aml_temp_layer: aml_temp_layer {
+        compatible = "zmk,input-processor-runtime-temp-layer";
+        #input-processor-cells = <0>;
+        layer = <AML>;
+        timeout-ms = <AML_TIMEOUT_MS>;
+        require-prior-idle-ms = <AML_PRIOR_IDLE_MS>;
+        excluded-positions = <34 35 36 37 42 44 45 47 55 60 50 53 64 67 68 70 71>;
+        blocked-by-layers = <MOUSE>;
+    };
 };
 
 &trackball_listener {
     input-processors = <
-                        &zip_temp_layer AML AML_TIMEOUT_MS
+                        &aml_temp_layer
                         &zip_xy_scaler MOVE_SCALER_NUM MOVE_SCALER_DEN
                         // カーソルには慣性をかけない (スクロールだけ)。戻すなら &zip_inertia を足す
                        >;
