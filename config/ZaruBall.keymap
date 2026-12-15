@@ -21,12 +21,13 @@
 #define SCROLL_SCALER_DEN 20
 
 // Inertia — trigger (ms): sensor polling interval × 2 以上推奨
-#define INERTIA_TRIGGER_MS              35
+// (CONFIG_PMW3610_ALT_REPORT_INTERVAL_MIN=20 なので 40 以上)
+#define INERTIA_TRIGGER_MS              40
 
-// Inertia — move
-#define INERTIA_MOVE_DECAY              90   // 減衰率 0-100 (大きいほどゆっくり止まる)
+// Inertia — move (現在カーソルには未使用: trackball_listener から &zip_inertia を外している)
+#define INERTIA_MOVE_DECAY              88   // 減衰率 0-100 (大きいほどゆっくり止まる)
 #define INERTIA_MOVE_INTERVAL_MS        35
-#define INERTIA_MOVE_THRESHOLD_START    15
+#define INERTIA_MOVE_THRESHOLD_START    25   // 20ms まとめ送りで1回の移動量が増えたので 15 から上げた
 #define INERTIA_MOVE_THRESHOLD_STOP      1
 
 // Inertia — scroll
@@ -87,7 +88,7 @@
     input-processors = <
                         &zip_temp_layer AML AML_TIMEOUT_MS
                         &zip_xy_scaler MOVE_SCALER_NUM MOVE_SCALER_DEN
-                        &zip_inertia
+                        // カーソルには慣性をかけない (スクロールだけ)。戻すなら &zip_inertia を足す
                        >;
     scroller {
         layers = <SCROLL>;
