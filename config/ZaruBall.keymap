@@ -35,9 +35,10 @@
 #define INERTIA_SCROLL_THRESHOLD_START   2
 #define INERTIA_SCROLL_THRESHOLD_STOP    0
 
-// AML — 発動後 AML レイヤーを維持する時間 / 打鍵後に AML を抑止する時間
-#define AML_TIMEOUT_MS     800
-#define AML_PRIOR_IDLE_MS  500
+// AML — ボールを止めてから維持する時間 / クリック後に維持する時間 / 打鍵後に AML を抑止する時間
+#define AML_TIMEOUT_MS        2000
+#define AML_CLICK_TIMEOUT_MS   300
+#define AML_PRIOR_IDLE_MS      500
 
 // ============================================================
 
@@ -74,6 +75,12 @@
 &zip_temp_layer {
     require-prior-idle-ms = <AML_PRIOR_IDLE_MS>;
     excluded-positions = <34 35 36 37 42 44 45 47 55 60 50 53 64 67 68 70 71>;
+};
+
+// クリックでも AML のタイマーをかけ直す (クリック後 AML_CLICK_TIMEOUT_MS で抜ける)
+// ボールで狙う間は長く保ち、クリックしたらすぐ文字入力に戻れるようにする
+&mkp_input_listener {
+    input-processors = <&zip_temp_layer AML AML_CLICK_TIMEOUT_MS>;
 };
 
 &trackball_listener {
