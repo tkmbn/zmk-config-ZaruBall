@@ -3,7 +3,12 @@ name: Build ZMK firmware
 # Actions の一覧にブランチ名を表示する
 run-name: "[${{ github.head_ref || github.ref_name }}] Build ZMK firmware"
 
-on: [push, pull_request, workflow_dispatch]
+# main への push で自動ビルド。作業ブランチは Actions の「Run workflow」で
+# ブランチを選んで手動ビルドする (gh workflow run build.yml --ref <branch>)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   # ダウンロードする zip の名前にブランチ名を入れる
