@@ -25,9 +25,9 @@
 #define INERTIA_TRIGGER_MS              40
 
 // Inertia — move
-#define INERTIA_MOVE_DECAY              90   // 減衰率 0-100 (大きいほどゆっくり止まる)
+#define INERTIA_MOVE_DECAY              88   // 減衰率 0-100 (大きいほどゆっくり止まる)
 #define INERTIA_MOVE_INTERVAL_MS        35
-#define INERTIA_MOVE_THRESHOLD_START    15
+#define INERTIA_MOVE_THRESHOLD_START    25   // 20ms まとめ送りで1回の移動量が増えたので 15 から上げた
 #define INERTIA_MOVE_THRESHOLD_STOP      1
 
 // Inertia — scroll
