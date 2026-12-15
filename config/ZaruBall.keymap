@@ -21,7 +21,8 @@
 #define SCROLL_SCALER_DEN 20
 
 // Inertia — trigger (ms): sensor polling interval × 2 以上推奨
-#define INERTIA_TRIGGER_MS              35
+// (CONFIG_PMW3610_ALT_REPORT_INTERVAL_MIN=20 なので 40 以上)
+#define INERTIA_TRIGGER_MS              40
 
 // Inertia — move
 #define INERTIA_MOVE_DECAY              90   // 減衰率 0-100 (大きいほどゆっくり止まる)
