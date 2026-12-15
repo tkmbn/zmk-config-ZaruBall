@@ -19,6 +19,9 @@ manifest:
     - name: zmk-input-inertia
       remote: amgskobo
       revision: main
+    - name: zmk-input-processors
+      remote: amgskobo
+      revision: main
     - name: prospector-zmk-module
       remote: prospector
       revision: v2.2.3
